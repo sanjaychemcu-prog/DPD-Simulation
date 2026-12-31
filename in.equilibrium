@@ -6,13 +6,13 @@
 #   b     a_pp    data file        box
 #   0.5   16.5    data_31.txt      35 x 35 x 35
 #   1.0   55      data_31.txt      35 x 35 x 35
-#   2.0   175     data_31new.txt   61 x 61 x 61
+#   2.0   170     data_31new.txt   61 x 61 x 61
 #
 # The values below are the b = 2.0 case; run_equilibrium.sh replaces them with -var.
 
 # ---------------- Variables ---------------------
 variable        b        index 2.0                # equilibrium bond length
-variable        app      index 175.0              # polymer-polymer repulsion a_pp
+variable        app      index 170.0              # polymer-polymer repulsion a_pp
 variable        datafile index data_31new.txt     # starting configuration
 variable        skin     index 2.0                # neighbour-list skin
 variable        name     index b2.0               # added to the restart and dump file names
