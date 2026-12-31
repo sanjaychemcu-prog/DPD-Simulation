@@ -23,7 +23,7 @@ for b in "$@"; do
     case $b in
         0.5)    b=0.5; app=16.5;  data=data_31.txt;    skin=0.3 ;;
         1|1.0)  b=1.0; app=55.0;  data=data_31.txt;    skin=0.3 ;;
-        2|2.0)  b=2.0; app=175.0; data=data_31new.txt; skin=2.0 ;;
+        2|2.0)  b=2.0; app=170.0; data=data_31new.txt; skin=2.0 ;;
         *)      echo "unknown b = $b (use 0.5, 1.0 or 2.0)"; exit 1 ;;
     esac
     name=b$b

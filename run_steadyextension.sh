@@ -22,7 +22,7 @@ if [ $# -eq 0 ]; then echo "usage: bash run_steadyextension.sh <b: 0.5, 1.0 or 2
 case $1 in
     0.5)    b=0.5; app=16.5;  tau=15.4;   skin=0.3 ;;
     1|1.0)  b=1.0; app=55.0;  tau=63.2;   skin=0.3 ;;
-    2|2.0)  b=2.0; app=175.0; tau=256.95; skin=2.0 ;;
+    2|2.0)  b=2.0; app=170.0; tau=256.95; skin=2.0 ;;
     *)      echo "unknown b = $1 (use 0.5, 1.0 or 2.0)"; exit 1 ;;
 esac
 shift
