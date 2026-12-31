@@ -1,0 +1,68 @@
+# LAMMPS input: steady uniaxial extension of one 31-bead chain in a DPD solvent, number density 3
+#
+# First run the equilibrium case (run_equilibrium.sh): this run starts from its restart file.
+#
+# Run with the script:             bash run_steadyextension.sh 2.0 1     (b = 2.0, Wi = 1)
+# or one case by hand (as below):  mpirun -np 16 lmp_mpi -in in.steadyextension
+#
+#   b     a_pp    relaxation time tau    strain rate = Wi / tau
+#   0.5   16.5    15.4
+#   1.0   55      63.2
+#   2.0   175     256.95
+#
+# The values below are the b = 2.0, Wi = 1 case; run_steadyextension.sh replaces them with -var.
+#
+# Note: fix nvt/uef works in its own rotated axes, so xu, yu, zu in the dump are not the
+# flow directions. Rotate them to the flow axes before using single components of the chain size.
+
+# ---------------- Variables ---------------------
+variable        b        index 2.0                       # equilibrium bond length
+variable        app      index 175.0                     # polymer-polymer repulsion a_pp
+variable        start    index z.start_b2.0.5000000.1    # restart file of the equilibrium run
+variable        skin     index 2.0                       # neighbour-list skin
+variable        name     index b2.0_wi1                  # added to the dump file name
+variable        erate    index 0.003891808               # strain rate along x, Wi / tau
+variable        nrun     index 7709000                   # number of time steps (total strain 30)
+variable        erate2   equal -0.5*v_erate              # strain rate along y (and z)
+variable        T        equal 1.0                       # temperature (kB = 1)
+
+# ---------------- Initialization ----------------
+boundary        p p p
+atom_style      bond
+neighbor        ${skin} bin
+neigh_modify    delay 5
+
+# ---------------- Atom Definition ----------------
+read_restart    ${start}
+comm_modify     mode single vel yes cutoff 3.0           # larger than the longest bond
+mass            * 1.0                                    # type 1 = solvent, type 2 = polymer
+
+# ---------------- Bond Style ---------------------
+bond_style      harmonic
+bond_coeff      1 5000 ${b}
+
+# ---------------- Pair Style ---------------------
+pair_style      dpd ${T} 1.0 4387
+pair_coeff      1 1  25.0 4.5 1.0
+pair_coeff      1 2  25.0 4.5 1.0
+pair_coeff      2 2  ${app} 4.5 1.0
+
+# ---------------- Groups -------------------------
+group           soln type 1
+group           polymer type 2
+
+# ---------------- Compute & Fixes ----------------
+compute         mobile soln temp
+fix             1 all nvt/uef temp ${T} ${T} 0.1 erate ${erate} ${erate2}
+
+# ---------------- Output -------------------------
+thermo_style    custom step temp pe etotal press vol density
+thermo          500
+thermo_modify   temp mobile
+
+dump            1 polymer custom 100 p31_${name}.xyz id type xu yu zu vx vy vz
+dump_modify     1 flush yes sort 1
+
+# ---------------- Run ----------------------------
+timestep        0.001
+run             ${nrun}

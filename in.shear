@@ -1,0 +1,75 @@
+# LAMMPS input: steady shear of one 31-bead chain in a DPD solvent, number density 3
+#
+# First run the equilibrium case (run_equilibrium.sh): this run starts from its restart file.
+#
+# Run with the script:             bash run_stedyshear.sh 2.0 10     (b = 2.0, Wi = 10)
+# or one case by hand (as below):  mpirun -np 16 lmp_mpi -in in.shear
+#
+#   b     a_pp    relaxation time tau    shear rate = Wi / tau
+#   0.5   16.5    15.4
+#   1.0   55      63.2
+#   2.0   175     256.95
+#
+# At high Wi the bonds are made stiffer and the time step smaller; the values used for
+# each b and Wi are in run_stedyshear.sh.
+#
+# The values below are the b = 2.0, Wi = 10 case; run_stedyshear.sh replaces them with -var.
+#
+# Directions: y = flow, z = velocity gradient, x = vorticity.
+#
+# Note: the temperature printed in the log includes the flow velocity, so it is far above 1
+# at high shear rate. It is not the temperature that the thermostat controls.
+
+# ---------------- Variables ---------------------
+variable        b        index 2.0                       # equilibrium bond length
+variable        app      index 175.0                     # polymer-polymer repulsion a_pp
+variable        K        index 5000                      # bond stiffness
+variable        dt       index 0.001                     # time step
+variable        start    index z.start_b2.0.5000000.1    # restart file of the equilibrium run
+variable        skin     index 2.0                       # neighbour-list skin
+variable        name     index b2.0_wi10                 # added to the dump file name
+variable        srate    index 0.038918077               # shear rate, Wi / tau
+variable        nrun     index 23126000                  # number of time steps (total strain 900)
+variable        T        equal 1.0                       # temperature (kB = 1)
+
+# ---------------- Initialization ----------------
+boundary        p p p
+atom_style      bond
+neighbor        ${skin} bin
+neigh_modify    delay 5
+
+# ---------------- Atom Definition ----------------
+read_restart    ${start}
+comm_modify     mode single vel yes cutoff 3.0           # larger than the longest bond
+mass            * 1.0                                    # type 1 = solvent, type 2 = polymer
+
+# ---------------- Bond Style ---------------------
+bond_style      harmonic
+bond_coeff      1 ${K} ${b}
+
+# ---------------- Pair Style ---------------------
+pair_style      dpd ${T} 1.0 4387
+pair_coeff      1 1  25.0 4.5 1.0
+pair_coeff      1 2  25.0 4.5 1.0
+pair_coeff      2 2  ${app} 4.5 1.0
+
+# ---------------- Groups -------------------------
+group           soln type 1
+group           polymer type 2
+
+# ---------------- Compute & Fixes ----------------
+compute         mobile soln temp
+fix             1 all nvt/sllod temp ${T} ${T} 0.1 tchain 1
+fix             2 all deform 1 yz erate ${srate} remap v
+
+# ---------------- Output -------------------------
+thermo_style    custom step temp pe etotal press vol density
+thermo          500
+thermo_modify   temp mobile
+
+dump            1 polymer custom 100 p31_shear_${name}.xyz id type xu yu zu vx vy vz
+dump_modify     1 flush yes sort 1
+
+# ---------------- Run ----------------------------
+timestep        ${dt}
+run             ${nrun}
