@@ -8,7 +8,7 @@
 #   b     a_pp    relaxation time tau    strain rate = Wi / tau
 #   0.5   16.5    15.4
 #   1.0   55      63.2
-#   2.0   175     256.95
+#   2.0   170     256.95
 #
 # The values below are the b = 2.0, Wi = 1 case; run_steadyextension.sh replaces them with -var.
 #
@@ -17,7 +17,7 @@
 
 # ---------------- Variables ---------------------
 variable        b        index 2.0                       # equilibrium bond length
-variable        app      index 175.0                     # polymer-polymer repulsion a_pp
+variable        app      index 170.0                     # polymer-polymer repulsion a_pp
 variable        start    index z.start_b2.0.5000000.1    # restart file of the equilibrium run
 variable        skin     index 2.0                       # neighbour-list skin
 variable        name     index b2.0_wi1                  # added to the dump file name
